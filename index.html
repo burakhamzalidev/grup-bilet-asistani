@@ -2,7 +2,8 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1f4b">
 <meta name="robots" content="noindex, nofollow">
 <title>Grup Bilet Asistanı</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎟️</text></svg>">
@@ -17,7 +18,8 @@
 
 <div class="duzen">
 <aside>
-  <h2>Ayarlar</h2>
+ <details id="ayar-detay" open>
+  <summary><h2>Ayarlar</h2><span id="ayar-ozet" class="kucuk"></span></summary>
   <label>Maç <input id="a-mac" placeholder="13 Aralık Fenerbahçe – Trabzonspor"></label>
   <label>Dernek adı <input id="a-dernek"></label>
   <label>İmza (ad soyad / telefon) <input id="a-imza"></label>
@@ -26,14 +28,15 @@
   <hr>
   <button id="temizle" class="ikincil">Listeyi ve gönderim işaretlerini sil</button>
   <p class="kucuk">Ortak bir bilgisayardaysanız işiniz bitince basın.</p>
+ </details>
 </aside>
 
 <main>
 <nav>
-  <button class="sekme aktif" data-s="liste">1 · Liste</button>
-  <button class="sekme" data-s="wa">2 · WhatsApp</button>
-  <button class="sekme" data-s="excel">3 · Grup Excel</button>
-  <button class="sekme" data-s="mail">4 · Kulübe mail</button>
+  <button class="sekme aktif" data-s="liste"><span class="m-gizle">1 · </span>Liste</button>
+  <button class="sekme" data-s="wa"><span class="m-gizle">2 · </span>WhatsApp</button>
+  <button class="sekme" data-s="excel"><span class="m-gizle">3 · Grup </span>Excel</button>
+  <button class="sekme" data-s="mail"><span class="m-gizle">4 · Kulübe m</span><span class="m-goster">M</span>ail</button>
 </nav>
 
 <!-- 1. LİSTE -->

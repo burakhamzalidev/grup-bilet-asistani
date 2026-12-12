@@ -183,9 +183,9 @@ function listeCiz() {
   kisiler.forEach((k, i) => {
     const tr = document.createElement("tr");
     if (!k.dahil) tr.className = "haric";
-    tr.innerHTML = `<td>${i + 1}</td><td><input type="checkbox" data-i="${i}" data-k="dahil" ${k.dahil ? "checked" : ""}></td>` +
-      KOLONLAR.map(([key]) => `<td class="${key}"><input data-i="${i}" data-k="${key}" value="${esc(k[key])}"${key === "tc" ? ' inputmode="numeric"' : ""}></td>`).join("") +
-      `<td><button class="sil" data-sil="${i}" title="Satırı sil">✕</button></td>`;
+    tr.innerHTML = `<td class="no">${i + 1}</td><td class="dahil"><label class="dahil-et"><input type="checkbox" data-i="${i}" data-k="dahil" ${k.dahil ? "checked" : ""}><span>Dahil</span></label></td>` +
+      KOLONLAR.map(([key, baslik]) => `<td class="${key}" data-etiket="${baslik}"><input data-i="${i}" data-k="${key}" value="${esc(k[key])}"${key === "tc" ? ' inputmode="numeric"' : key === "tel" ? ' inputmode="tel"' : key === "mail" ? ' inputmode="email"' : ""}></td>`).join("") +
+      `<td class="islem"><button class="sil" data-sil="${i}" title="Satırı sil">✕<span> Sil</span></button></td>`;
     tb.appendChild(tr);
   });
   isaretleHatalar();
@@ -337,8 +337,9 @@ function waCiz() {
     const tr = document.createElement("tr");
     const g2 = gonderildi.has(tel);
     if (g2) tr.className = "gonderildi";
-    tr.innerHTML = `<td><input type="checkbox" data-tel="${tel}" ${g2 ? "checked" : ""}></td><td>${ks.map((k) => esc(k.ad)).join(", ")}</td><td>${telefonGuzel(tel)}</td>` +
-      `<td><a href="${esc(url)}" data-tel="${tel}" target="${ayar.hedef === "web" ? "wa" : "_self"}" rel="noopener">Gönder ↗</a></td>`;
+    tr.innerHTML = `<td class="isaret"><label class="dahil-et"><input type="checkbox" data-tel="${tel}" ${g2 ? "checked" : ""}><span>Gönderildi</span></label></td>` +
+      `<td class="kisiler">${ks.map((k) => esc(k.ad)).join(", ")}</td><td class="numara">${telefonGuzel(tel)}</td>` +
+      `<td class="gonder"><a href="${esc(url)}" data-tel="${tel}" target="${ayar.hedef === "web" ? "wa" : "_self"}" rel="noopener">Gönder ↗</a></td>`;
     tb.appendChild(tr);
   }
   ilerleme(g);
@@ -455,9 +456,9 @@ function excelOnizle() {
   const telYaz = $("#tel-yaz").checked;
   const inp = (i, alan, v, ek = "") => `<input data-i="${i}" data-alan="${alan}" value="${esc(v)}"${ek}>`;
   $("#onizleme tbody").innerHTML = excelSatirlari().map((s, i) =>
-    `<tr><td>${i + 1}</td><td>${inp(i, "ad", s.ad)}</td><td>${inp(i, "soyad", s.soyad)}</td>` +
-    `<td>${inp(i, "tc", s.tc, ` inputmode="numeric" title="${esc(s.not)}"`)}${s.not ? " 💬" : ""}</td><td>${esc(s.uyruk)}</td>` +
-    `<td>${telYaz ? inp(i, "tel", s.tel) : ""}</td><td>${inp(i, "mail", s.mail)}</td><td>${inp(i, "uye", s.uye)}</td></tr>`).join("");
+    `<tr><td class="no">${i + 1}</td><td data-etiket="Ad">${inp(i, "ad", s.ad)}</td><td data-etiket="Soyad">${inp(i, "soyad", s.soyad)}</td>` +
+    `<td data-etiket="T.C. Kimlik No">${inp(i, "tc", s.tc, ` inputmode="numeric" title="${esc(s.not)}"`)}${s.not ? " 💬" : ""}</td><td data-etiket="Uyruk" class="duz">${esc(s.uyruk)}</td>` +
+    `<td data-etiket="Telefon"${telYaz ? "" : ' class="bos-hucre"'}>${telYaz ? inp(i, "tel", s.tel, ' inputmode="tel"') : ""}</td><td data-etiket="Mail">${inp(i, "mail", s.mail, ' inputmode="email"')}</td><td data-etiket="Üye No">${inp(i, "uye", s.uye)}</td></tr>`).join("");
 }
 $("#onizleme").addEventListener("change", (e) => {
   const t = e.target, i = +t.dataset.i, alan = t.dataset.alan;
@@ -515,6 +516,12 @@ document.querySelectorAll(".sekme").forEach((b) => b.onclick = () => {
   document.querySelectorAll(".sayfa").forEach((s) => s.classList.toggle("gizli", s.id !== "s-" + b.dataset.s));
 });
 function hepsiniCiz() { listeCiz(); kontrolCiz(); waCiz(); excelOnizle(); mailOlustur(false); }
+function ayarOzet() { $("#ayar-ozet").textContent = ayar.mac ? "· " + ayar.mac : ""; }
+document.querySelectorAll("#ayar-detay input").forEach((i) => i.addEventListener("input", ayarOzet));
+ayarOzet();
+const mobil = matchMedia("(max-width: 820px)");
+$("#ayar-detay").open = !(mobil.matches && ayar.mac);
+mobil.addEventListener("change", (e) => { if (!e.matches) $("#ayar-detay").open = true; });
 sablonDurum();
 kayitlarCiz();
 hepsiniCiz();
