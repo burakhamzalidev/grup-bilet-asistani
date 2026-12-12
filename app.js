@@ -212,7 +212,7 @@ function kontrolCiz() {
   $("#m-uyari").textContent = sorunlar.length;
   $("#m-uyari").parentElement.classList.toggle("var", sorunlar.length > 0);
   $("#r-liste").textContent = sorunlar.length || "";
-  $("#uyarilar").innerHTML = sorunlar.length ? `<div class="uyari-kutu">⚠️ <b>${sorunlar.length} uyarı</b><ul>${sorunlar.map((s) => `<li>${s}</li>`).join("")}</ul></div>` : "";
+  $("#uyarilar").innerHTML = sorunlar.length ? `<div class="uyari-kutu"><b>${sorunlar.length} uyarı</b><ul>${sorunlar.map((s) => `<li>${s}</li>`).join("")}</ul></div>` : "";
 }
 
 $("#tablo").addEventListener("input", (e) => {
@@ -460,7 +460,7 @@ function excelOnizle() {
   const inp = (i, alan, v, ek = "") => `<input data-i="${i}" data-alan="${alan}" value="${esc(v)}"${ek}>`;
   $("#onizleme tbody").innerHTML = excelSatirlari().map((s, i) =>
     `<tr><td class="no">${i + 1}</td><td data-etiket="Ad">${inp(i, "ad", s.ad)}</td><td data-etiket="Soyad">${inp(i, "soyad", s.soyad)}</td>` +
-    `<td data-etiket="T.C. Kimlik No">${inp(i, "tc", s.tc, ` inputmode="numeric" title="${esc(s.not)}"`)}${s.not ? " 💬" : ""}</td><td data-etiket="Uyruk" class="duz">${esc(s.uyruk)}</td>` +
+    `<td data-etiket="T.C. Kimlik No">${inp(i, "tc", s.tc, ` inputmode="numeric" title="${esc(s.not)}"`)}${s.not ? ' <small class="not-isaret">not</small>' : ""}</td><td data-etiket="Uyruk" class="duz">${esc(s.uyruk)}</td>` +
     `<td data-etiket="Telefon"${telYaz ? "" : ' class="bos-hucre"'}>${telYaz ? inp(i, "tel", s.tel, ' inputmode="tel"') : ""}</td><td data-etiket="Mail">${inp(i, "mail", s.mail, ' inputmode="email"')}</td><td data-etiket="Üye No">${inp(i, "uye", s.uye)}</td></tr>`).join("");
 }
 $("#onizleme").addEventListener("change", (e) => {
