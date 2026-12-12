@@ -210,6 +210,8 @@ function kontrolCiz() {
   $("#m-kisi").textContent = a.length;
   $("#m-tel").textContent = new Set(a.map((k) => telefonNorm(k.tel)).filter(Boolean)).size;
   $("#m-uyari").textContent = sorunlar.length;
+  $("#m-uyari").parentElement.classList.toggle("var", sorunlar.length > 0);
+  $("#r-liste").textContent = sorunlar.length || "";
   $("#uyarilar").innerHTML = sorunlar.length ? `<div class="uyari-kutu">⚠️ <b>${sorunlar.length} uyarı</b><ul>${sorunlar.map((s) => `<li>${s}</li>`).join("")}</ul></div>` : "";
 }
 
@@ -348,6 +350,7 @@ function ilerleme(g = waGruplar()) {
   const n = [...g.keys()].filter((t) => gonderildi.has(t)).length;
   $("#ilerleme-cubuk").style.width = g.size ? (100 * n / g.size) + "%" : "0";
   $("#ilerleme-yazi").textContent = `${n} / ${g.size} gönderildi`;
+  $("#r-wa").textContent = g.size - n || "";
 }
 function isaretle(tel, durum) {
   durum ? gonderildi.add(tel) : gonderildi.delete(tel);
@@ -439,7 +442,7 @@ async function excelDoldur() {
 }
 function dosyaAdi() { return `GRUP BİLET TALEP - ${(ayar.mac || "liste").replace(/[\\/:*?"<>|]/g, "-")}.xlsx`; }
 $("#excel-indir").onclick = async () => {
-  if (!aktifler().length) return kutu("#excel-mesaj", "hata", "Liste boş. Önce “1 · Liste” sekmesinden başvuruları yükleyin.");
+  if (!aktifler().length) return kutu("#excel-mesaj", "hata", "Liste boş. Önce “Liste” sekmesinden başvuruları yükleyin.");
   try {
     const buf = await excelDoldur();
     const a = document.createElement("a");
@@ -514,6 +517,7 @@ $("#temizle").onclick = () => {
 document.querySelectorAll(".sekme").forEach((b) => b.onclick = () => {
   document.querySelectorAll(".sekme").forEach((x) => x.classList.toggle("aktif", x === b));
   document.querySelectorAll(".sayfa").forEach((s) => s.classList.toggle("gizli", s.id !== "s-" + b.dataset.s));
+  if (mobil.matches) scrollTo({ top: 0, behavior: "smooth" });
 });
 function hepsiniCiz() { listeCiz(); kontrolCiz(); waCiz(); excelOnizle(); mailOlustur(false); }
 function ayarOzet() { $("#ayar-ozet").textContent = ayar.mac ? "· " + ayar.mac : ""; }

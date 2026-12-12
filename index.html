@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b1f4b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bilet Asistanı">
 <meta name="robots" content="noindex, nofollow">
 <title>Grup Bilet Asistanı</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎟️</text></svg>">
@@ -12,55 +15,64 @@
 </head>
 <body>
 <header>
-  <h1>🎟️ Grup Bilet Asistanı</h1>
-  <p class="gizlilik">🔒 Listeler yalnızca bu tarayıcıda işlenir, hiçbir sunucuya gönderilmez.</p>
+  <div class="marka">
+    <span class="logo">🎟️</span>
+    <div>
+      <h1>Grup Bilet Asistanı</h1>
+      <p class="gizlilik">🔒 Listeler yalnızca bu tarayıcıda işlenir, hiçbir sunucuya gönderilmez.</p>
+    </div>
+  </div>
 </header>
 
 <div class="duzen">
 <aside>
  <details id="ayar-detay" open>
-  <summary><h2>Ayarlar</h2><span id="ayar-ozet" class="kucuk"></span></summary>
+  <summary><svg class="ikon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><h2>Ayarlar</h2><span id="ayar-ozet" class="kucuk"></span></summary>
   <label>Maç <input id="a-mac" placeholder="13 Aralık Fenerbahçe – Trabzonspor"></label>
   <label>Dernek adı <input id="a-dernek"></label>
   <label>İmza (ad soyad / telefon) <input id="a-imza"></label>
   <label>Kulübün mail adresi <input id="a-kulup" type="email"></label>
   <p class="kucuk">Ayarlar bu tarayıcıya otomatik kaydedilir.</p>
   <hr>
-  <button id="temizle" class="ikincil">Listeyi ve gönderim işaretlerini sil</button>
+  <button id="temizle" class="ikincil tehlike">Listeyi ve gönderim işaretlerini sil</button>
   <p class="kucuk">Ortak bir bilgisayardaysanız işiniz bitince basın.</p>
  </details>
 </aside>
 
 <main>
 <nav>
-  <button class="sekme aktif" data-s="liste"><span class="m-gizle">1 · </span>Liste</button>
-  <button class="sekme" data-s="wa"><span class="m-gizle">2 · </span>WhatsApp</button>
-  <button class="sekme" data-s="excel"><span class="m-gizle">3 · Grup </span>Excel</button>
-  <button class="sekme" data-s="mail"><span class="m-gizle">4 · Kulübe m</span><span class="m-goster">M</span>ail</button>
+  <button class="sekme aktif" data-s="liste"><svg class="ikon" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg><span class="etiket"><span class="m-gizle">1 · </span>Liste</span><b class="rozet uyari-rozet" id="r-liste"></b></button>
+  <button class="sekme" data-s="wa"><svg class="ikon" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.5L3 21l2-5.6A8.4 8.4 0 1 1 21 11.5z"/></svg><span class="etiket"><span class="m-gizle">2 · </span>WhatsApp</span><b class="rozet" id="r-wa"></b></button>
+  <button class="sekme" data-s="excel"><svg class="ikon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg><span class="etiket"><span class="m-gizle">3 · Grup </span>Excel</span></button>
+  <button class="sekme" data-s="mail"><svg class="ikon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span class="etiket"><span class="m-gizle">4 · Kulübe m</span><span class="m-goster">M</span>ail</span></button>
 </nav>
 
 <!-- 1. LİSTE -->
 <section id="s-liste" class="sayfa">
-  <h2>Başvuruları yükle</h2>
-  <div class="iki">
-    <div>
-      <label>Google Sheets linki <input id="link" placeholder="https://docs.google.com/spreadsheets/d/..."></label>
-      <button id="link-yukle" class="birincil">Linkten yükle</button>
-      <p class="kucuk">Tablonun “Bağlantıya sahip olan herkes görüntüleyebilir” olması gerekir.</p>
+  <div class="kart">
+    <h2>Başvuruları yükle</h2>
+    <div class="iki">
+      <div>
+        <label>Google Sheets linki <input id="link" placeholder="https://docs.google.com/spreadsheets/d/..."></label>
+        <button id="link-yukle" class="birincil">Linkten yükle</button>
+        <p class="kucuk">Tablonun “Bağlantıya sahip olan herkes görüntüleyebilir” olması gerekir.</p>
+      </div>
+      <div>
+        <label>…veya dosya yükle (.xlsx / .csv) <input id="dosya" type="file" accept=".xlsx,.csv"></label>
+        <p class="kucuk">Google Sheets: Dosya → İndir → Microsoft Excel (.xlsx)</p>
+      </div>
     </div>
-    <div>
-      <label>…veya dosya yükle (.xlsx / .csv) <input id="dosya" type="file" accept=".xlsx,.csv"></label>
-      <p class="kucuk">Google Sheets: Dosya → İndir → Microsoft Excel (.xlsx)</p>
-    </div>
+    <div id="liste-mesaj"></div>
   </div>
-  <div id="liste-mesaj"></div>
 
-  <h2>Liste</h2>
-  <p class="kucuk">Hücrelere tıklayıp düzenleyebilirsiniz. “Dahil” işaretini kaldırdığınız kişiler mesaj ve Excel'e girmez.</p>
+  <div class="baslik-alani">
+    <h2>Liste</h2>
+    <p class="kucuk">Hücrelere tıklayıp düzenleyebilirsiniz. “Dahil” işaretini kaldırdığınız kişiler mesaj ve Excel'e girmez.</p>
+  </div>
   <div class="metrikler">
-    <div><span id="m-kisi">0</span>Kişi</div>
-    <div><span id="m-tel">0</span>Farklı telefon</div>
-    <div><span id="m-uyari">0</span>Uyarı</div>
+    <div class="m-mavi"><span id="m-kisi">0</span>Kişi</div>
+    <div class="m-yesil"><span id="m-tel">0</span>Farklı telefon</div>
+    <div class="m-turuncu"><span id="m-uyari">0</span>Uyarı</div>
   </div>
   <div id="uyarilar"></div>
   <div class="tablo-kutu"><table id="tablo"><thead></thead><tbody></tbody></table></div>
@@ -69,70 +81,80 @@
     <span id="oto-kayit" class="kucuk">✓ Değişiklikler bu tarayıcıya otomatik kaydedilir.</span>
   </div>
 
-  <h2>Kaydet / aç</h2>
-  <div class="kayit-kutu">
-    <div>
-      <label>Kayıt adı <input id="kayit-adi" placeholder="Örn. 13 Aralık Trabzonspor"></label>
-      <div class="butonlar">
-        <button id="kayit-kaydet" class="birincil">💾 Listeyi kaydet</button>
-        <button id="kayit-indir" class="ikincil">📥 Excel olarak indir</button>
+  <div class="kart">
+    <h2>Kaydet / aç</h2>
+    <div class="kayit-kutu">
+      <div>
+        <label>Kayıt adı <input id="kayit-adi" placeholder="Örn. 13 Aralık Trabzonspor"></label>
+        <div class="butonlar">
+          <button id="kayit-kaydet" class="birincil">💾 Listeyi kaydet</button>
+          <button id="kayit-indir" class="ikincil">📥 Excel olarak indir</button>
+        </div>
+        <p class="kucuk">“Listeyi kaydet” bu tarayıcıda saklar. Başka bilgisayarda açmak için Excel olarak indirip orada “dosya yükle” ile açın.</p>
       </div>
-      <p class="kucuk">“Listeyi kaydet” bu tarayıcıda saklar. Başka bilgisayarda açmak için Excel olarak indirip orada “dosya yükle” ile açın.</p>
+      <div>
+        <label>Kayıtlı listeler</label>
+        <ul id="kayitlar"></ul>
+      </div>
     </div>
-    <div>
-      <label>Kayıtlı listeler</label>
-      <ul id="kayitlar"></ul>
-    </div>
+    <div id="kayit-mesaj"></div>
   </div>
-  <div id="kayit-mesaj"></div>
 </section>
 
 <!-- 2. WHATSAPP -->
 <section id="s-wa" class="sayfa gizli">
-  <h2>WhatsApp mesajı</h2>
-  <label>Mesaj metni <span class="kucuk">({ad} → kişinin adı, {mac} → maç adı)</span>
-    <textarea id="mesaj" rows="9"></textarea></label>
-  <div class="secim">
-    Mesaj nerede açılsın?
-    <label><input type="radio" name="hedef" value="app" checked> WhatsApp masaüstü / telefon uygulaması</label>
-    <label><input type="radio" name="hedef" value="web"> WhatsApp Web</label>
+  <div class="kart">
+    <h2>WhatsApp mesajı</h2>
+    <label>Mesaj metni <span class="kucuk">({ad} → kişinin adı, {mac} → maç adı)</span>
+      <textarea id="mesaj" rows="9"></textarea></label>
+    <div class="secim">
+      Mesaj nerede açılsın?
+      <label><input type="radio" name="hedef" value="app" checked> WhatsApp uygulaması</label>
+      <label><input type="radio" name="hedef" value="web"> WhatsApp Web</label>
+    </div>
+    <p class="kucuk">“Gönder ↗” mesajı hazır yazılmış halde açar, siz gönderirsiniz. Tıkladığınız satır otomatik işaretlenir. Aynı numarayı paylaşan kişilere tek mesaj gider.</p>
   </div>
-  <p class="kucuk">“Gönder ↗” mesajı hazır yazılmış halde açar, siz gönderirsiniz. Tıkladığınız satır otomatik işaretlenir. Aynı numarayı paylaşan kişilere tek mesaj gider.</p>
   <div class="ilerleme"><div id="ilerleme-cubuk"></div><span id="ilerleme-yazi"></span></div>
   <div class="tablo-kutu"><table id="wa-tablo"><thead><tr><th>Gönderildi</th><th>Kişi(ler)</th><th>Telefon</th><th></th></tr></thead><tbody></tbody></table></div>
-  <p id="wa-bos" class="bilgi">Önce “1 · Liste” sekmesinden başvuruları yükleyin.</p>
+  <p id="wa-bos" class="bilgi">Önce “Liste” sekmesinden başvuruları yükleyin.</p>
 </section>
 
 <!-- 3. EXCEL -->
 <section id="s-excel" class="sayfa gizli">
-  <h2>Kulübün grup bilet Excel'i</h2>
-  <label>Farklı bir şablon kullanmak için yükleyin <span class="kucuk">(boş bırakılırsa kayıtlı şablon kullanılır)</span>
-    <input id="sablon" type="file" accept=".xlsx"></label>
-  <p id="sablon-durum" class="kucuk"></p>
-  <div class="uc">
-    <label>Uyruk sütununa yazılacak <input id="uyruk" value="T.C."></label>
-    <label class="kutu"><input id="buyuk" type="checkbox" checked> İsimleri büyük harfe çevir</label>
-    <label class="kutu"><input id="tel-yaz" type="checkbox"> Telefon numaralarını yaz</label>
+  <div class="kart">
+    <h2>Kulübün grup bilet Excel'i</h2>
+    <label>Farklı bir şablon kullanmak için yükleyin <span class="kucuk">(boş bırakılırsa kayıtlı şablon kullanılır)</span>
+      <input id="sablon" type="file" accept=".xlsx"></label>
+    <p id="sablon-durum" class="kucuk"></p>
+    <div class="uc">
+      <label>Uyruk sütununa yazılacak <input id="uyruk" value="T.C."></label>
+      <label class="kutu anahtar"><input id="buyuk" type="checkbox" checked> İsimleri büyük harfe çevir</label>
+      <label class="kutu anahtar"><input id="tel-yaz" type="checkbox"> Telefon numaralarını yaz</label>
+    </div>
+    <button id="excel-indir" class="birincil">📥 Excel'i indir</button>
+    <div id="excel-mesaj"></div>
   </div>
-  <button id="excel-indir" class="birincil">📥 Excel'i indir</button>
-  <div id="excel-mesaj"></div>
-  <h3>Önizleme</h3>
-  <p class="kucuk">Hücreleri buradan da düzeltebilirsiniz; değişiklik listeye de işlenir ve kaydedilir.</p>
+  <div class="baslik-alani">
+    <h3>Önizleme</h3>
+    <p class="kucuk">Hücreleri buradan da düzeltebilirsiniz; değişiklik listeye de işlenir ve kaydedilir.</p>
+  </div>
   <div class="tablo-kutu"><table id="onizleme"><thead><tr><th>#</th><th>AD</th><th>SOYAD</th><th>T.C. KİMLİK NO</th><th>UYRUK</th><th>TELEFON</th><th>MAİL</th><th>ÜYE NO</th></tr></thead><tbody></tbody></table></div>
 </section>
 
 <!-- 4. MAIL -->
 <section id="s-mail" class="sayfa gizli">
-  <h2>Kulübe gönderilecek mail</h2>
-  <label>Konu <input id="konu"></label>
-  <label>Mail metni <textarea id="govde" rows="16"></textarea></label>
-  <button id="mail-yenile" class="ikincil">Metni listeye göre yeniden oluştur</button>
-  <div class="iki">
-    <a id="gmail" class="buton birincil" target="_blank" rel="noopener">Gmail'de taslak aç ↗</a>
-    <a id="mailto" class="buton ikincil">Varsayılan mail uygulamasında aç ↗</a>
+  <div class="kart">
+    <h2>Kulübe gönderilecek mail</h2>
+    <label>Konu <input id="konu"></label>
+    <label>Mail metni <textarea id="govde" rows="16"></textarea></label>
+    <button id="mail-yenile" class="ikincil">Metni listeye göre yeniden oluştur</button>
+    <div class="iki">
+      <a id="gmail" class="buton birincil" target="_blank" rel="noopener">Gmail'de taslak aç ↗</a>
+      <a id="mailto" class="buton ikincil">Varsayılan mail uygulamasında aç ↗</a>
+    </div>
+    <p class="kucuk">Mail açıldıktan sonra “Excel” sekmesinden indirdiğiniz dosyayı eke ekleyip gönderin.</p>
+    <p id="mail-uyari" class="bilgi gizli">Ayarlar bölümüne kulübün mail adresini yazarsanız alıcı otomatik dolar.</p>
   </div>
-  <p class="kucuk">Mail açıldıktan sonra “3 · Grup Excel” sekmesinden indirdiğiniz dosyayı eke ekleyip gönderin.</p>
-  <p id="mail-uyari" class="bilgi gizli">Soldaki ayarlara kulübün mail adresini yazarsanız alıcı otomatik dolar.</p>
 </section>
 </main>
 </div>
