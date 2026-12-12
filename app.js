@@ -21,7 +21,12 @@ const ayar = Object.assign({ mac: "", dernek: "", imza: "", kulup: "", mesaj: VA
 let kisiler = depo.al("kisiler", []);
 let gonderildi = new Set(depo.al("gonderildi", []));
 const ayarKaydet = () => depo.koy("ayar", ayar);
-const listeKaydet = () => { depo.koy("kisiler", kisiler); depo.koy("gonderildi", [...gonderildi]); };
+let otoZaman;
+const listeKaydet = () => {
+  depo.koy("kisiler", kisiler); depo.koy("gonderildi", [...gonderildi]);
+  const el = document.getElementById("oto-kayit");
+  if (el) { el.textContent = "✓ Kaydedildi " + new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit", second: "2-digit" }); clearTimeout(otoZaman); otoZaman = setTimeout(() => (el.textContent = "✓ Değişiklikler bu tarayıcıya otomatik kaydedilir."), 4000); }
+};
 
 // ---------------------------------------------------------------- yardımcılar
 const trKucuk = (s) => String(s ?? "").replace(/İ/g, "i").replace(/I/g, "ı").toLocaleLowerCase("tr-TR");
@@ -130,19 +135,25 @@ function tabloHazirla(satirlar) {
   const cTel = kolonBul(cols, ["telefon", "gsm", "cep", "tel"]);
   const cMail = kolonBul(cols, ["e-posta", "eposta", "mail"]);
   const cUye = kolonBul(cols, ["üye"]);
+  const cAraci = kolonBul(cols, ["aracı", "araci"]);
+  const cNot = kolonBul(cols, ["not"], ["numara", "no."]);
+  const cDahil = kolonBul(cols, ["dahil"]);
   if (cAd === null) throw new Error("Ad Soyad sütunu bulunamadı. Sütun başlıkları: " + cols.join(", "));
   const ix = (c) => (c === null ? -1 : cols.indexOf(c));
-  const [iAd, iTc, iTel, iMail, iUye] = [cAd, cTc, cTel, cMail, cUye].map(ix);
+  const [iAd, iTc, iTel, iMail, iUye, iAraci, iNot, iDahil] = [cAd, cTc, cTel, cMail, cUye, cAraci, cNot, cDahil].map(ix);
   const al = (s, i) => (i < 0 ? "" : bosluk(s[i]));
   const sonuc = [];
   for (const s of satirlar.slice(1)) {
-    const [ad, araci] = isimAyir(al(s, iAd));
+    let [ad, araci] = isimAyir(al(s, iAd));
+    if (iAraci >= 0 && al(s, iAraci)) araci = al(s, iAraci);
     if (!ad) continue;
     const tcHam = al(s, iTc);
     const m = tcHam.replace(/ /g, "").match(/\d{11}/);
     const tc = m ? m[0] : rakam(tcHam);
-    const not = m && tcHam.replace(/ /g, "") !== tc ? tcHam.replace(tc, "").replace(/^[\s()\-]+|[\s()\-]+$/g, "") : "";
-    sonuc.push({ dahil: true, ad, araci, tc, tel: telefonGuzel(telefonNorm(al(s, iTel))), mail: al(s, iMail), uye: al(s, iUye), not });
+    const tcNot = m && tcHam.replace(/ /g, "") !== tc ? tcHam.replace(tc, "").replace(/^[\s()\-]+|[\s()\-]+$/g, "") : "";
+    const not = [al(s, iNot), tcNot].filter(Boolean).join(" · ");
+    const dahil = iDahil < 0 || !/^(hayır|hayir|false|0|x)$/i.test(al(s, iDahil));
+    sonuc.push({ dahil, ad, araci, tc, tel: telefonGuzel(telefonNorm(al(s, iTel))), mail: al(s, iMail), uye: al(s, iUye), not });
   }
   return sonuc;
 }
@@ -243,6 +254,61 @@ $("#dosya").onchange = async (e) => {
     kutu("#liste-mesaj", "hata", "Dosya okunamadı: " + err.message);
   }
   e.target.value = "";
+};
+
+// ---------------------------------------------------------------- kayıtlı listeler
+const kayitlariAl = () => depo.al("kayitlar", {});
+function kayitlarCiz() {
+  const k = kayitlariAl();
+  const adlar = Object.keys(k).sort((a, b) => (k[b].tarih || "").localeCompare(k[a].tarih || ""));
+  $("#kayitlar").innerHTML = adlar.length ? adlar.map((ad) =>
+    `<li><span class="ad">${esc(ad)}<small>${k[ad].kisiler.length} kişi · ${new Date(k[ad].tarih).toLocaleString("tr-TR", { dateStyle: "short", timeStyle: "short" })}</small></span>` +
+    `<button class="ikincil" data-ac="${esc(ad)}">Aç</button><button class="sil" data-kayit-sil="${esc(ad)}" title="Kaydı sil">✕</button></li>`).join("")
+    : '<li class="bos">Henüz kayıtlı liste yok.</li>';
+}
+$("#kayit-kaydet").onclick = () => {
+  const ad = bosluk($("#kayit-adi").value) || ayar.mac || new Date().toLocaleDateString("tr-TR");
+  if (!kisiler.length) return kutu("#kayit-mesaj", "hata", "Kaydedilecek liste boş.");
+  const k = kayitlariAl();
+  if (k[ad] && !confirm(`“${ad}” adında bir kayıt var. Üzerine yazılsın mı?`)) return;
+  k[ad] = { kisiler: JSON.parse(JSON.stringify(kisiler)), gonderildi: [...gonderildi], mac: ayar.mac, tarih: new Date().toISOString() };
+  try { depo.koy("kayitlar", k); } catch { return kutu("#kayit-mesaj", "hata", "Tarayıcı hafızası doldu; eski kayıtlardan bazılarını silin."); }
+  $("#kayit-adi").value = ad;
+  kayitlarCiz(); kutu("#kayit-mesaj", "tamam", `“${ad}” kaydedildi (${kisiler.length} kişi).`);
+};
+$("#kayitlar").addEventListener("click", (e) => {
+  const k = kayitlariAl();
+  const ac = e.target.dataset.ac, sil = e.target.dataset.kayitSil;
+  if (ac !== undefined && k[ac]) {
+    if (kisiler.length && !confirm(`Ekrandaki liste kapatılıp “${ac}” açılsın mı? (Ekrandakini saklamak istiyorsanız önce kaydedin.)`)) return;
+    kisiler = k[ac].kisiler; gonderildi = new Set(k[ac].gonderildi || []);
+    if (k[ac].mac) { ayar.mac = k[ac].mac; $("#a-mac").value = ayar.mac; ayarKaydet(); }
+    $("#kayit-adi").value = ac;
+    listeKaydet(); hepsiniCiz(); kutu("#kayit-mesaj", "tamam", `“${ac}” açıldı (${kisiler.length} kişi).`);
+  } else if (sil !== undefined && k[sil]) {
+    if (!confirm(`“${sil}” kaydı silinsin mi? Bu geri alınamaz.`)) return;
+    delete k[sil]; depo.koy("kayitlar", k); kayitlarCiz(); kutu("#kayit-mesaj", "", "");
+  }
+});
+$("#kayit-indir").onclick = async () => {
+  if (!kisiler.length) return kutu("#kayit-mesaj", "hata", "İndirilecek liste boş.");
+  const wb = new ExcelJS.Workbook();
+  const ws = wb.addWorksheet("Liste");
+  ws.columns = [
+    { header: "Dahil", key: "dahil", width: 8 }, { header: "Ad Soyad", key: "ad", width: 26 }, { header: "Aracı", key: "araci", width: 20 },
+    { header: "TC", key: "tc", width: 14, style: { numFmt: "@" } }, { header: "Telefon", key: "tel", width: 16, style: { numFmt: "@" } },
+    { header: "E-posta", key: "mail", width: 24 }, { header: "Üye No", key: "uye", width: 10 }, { header: "Not", key: "not", width: 40 },
+  ];
+  kisiler.forEach((k) => ws.addRow({ ...k, dahil: k.dahil ? "Evet" : "Hayır" }));
+  ws.getRow(1).font = { bold: true };
+  ws.views = [{ state: "frozen", ySplit: 1 }];
+  const ad = (bosluk($("#kayit-adi").value) || ayar.mac || "liste").replace(/[\\/:*?"<>|]/g, "-");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([await wb.xlsx.writeBuffer()], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+  a.download = `Bilet Listesi - ${ad}.xlsx`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  kutu("#kayit-mesaj", "tamam", `İndirildi: ${a.download}`);
 };
 
 // ---------------------------------------------------------------- 2. WhatsApp
@@ -386,10 +452,26 @@ $("#excel-indir").onclick = async () => {
   }
 };
 function excelOnizle() {
+  const telYaz = $("#tel-yaz").checked;
+  const inp = (i, alan, v, ek = "") => `<input data-i="${i}" data-alan="${alan}" value="${esc(v)}"${ek}>`;
   $("#onizleme tbody").innerHTML = excelSatirlari().map((s, i) =>
-    `<tr><td>${i + 1}</td><td>${esc(s.ad)}</td><td>${esc(s.soyad)}</td><td title="${esc(s.not)}">${esc(s.tc)}${s.not ? " 💬" : ""}</td><td>${esc(s.uyruk)}</td><td>${esc(s.tel)}</td><td>${esc(s.mail)}</td><td>${esc(s.uye)}</td></tr>`).join("");
+    `<tr><td>${i + 1}</td><td>${inp(i, "ad", s.ad)}</td><td>${inp(i, "soyad", s.soyad)}</td>` +
+    `<td>${inp(i, "tc", s.tc, ` inputmode="numeric" title="${esc(s.not)}"`)}${s.not ? " 💬" : ""}</td><td>${esc(s.uyruk)}</td>` +
+    `<td>${telYaz ? inp(i, "tel", s.tel) : ""}</td><td>${inp(i, "mail", s.mail)}</td><td>${inp(i, "uye", s.uye)}</td></tr>`).join("");
 }
+$("#onizleme").addEventListener("change", (e) => {
+  const t = e.target, i = +t.dataset.i, alan = t.dataset.alan;
+  const k = aktifler()[i];
+  if (!k || !alan) return;
+  if (alan === "ad" || alan === "soyad") {
+    const [ad, soyad] = adSoyadAyir(k.ad);
+    const yeni = alan === "ad" ? [t.value, soyad] : [ad, t.value];
+    k.ad = bosluk(yeni.join(" "));
+  } else k[alan] = t.value;
+  listeKaydet(); listeCiz(); kontrolCiz(); waCiz(); excelOnizle(); mailOlustur(false);
+});
 ["#buyuk", "#tel-yaz", "#uyruk"].forEach((s) => $(s).addEventListener("input", excelOnizle));
+$("#tel-yaz").addEventListener("change", excelOnizle);
 
 // ---------------------------------------------------------------- 4. Mail
 let mailElleDegisti = false;
@@ -434,4 +516,5 @@ document.querySelectorAll(".sekme").forEach((b) => b.onclick = () => {
 });
 function hepsiniCiz() { listeCiz(); kontrolCiz(); waCiz(); excelOnizle(); mailOlustur(false); }
 sablonDurum();
+kayitlarCiz();
 hepsiniCiz();

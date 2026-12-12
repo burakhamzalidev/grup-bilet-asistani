@@ -61,7 +61,27 @@
   </div>
   <div id="uyarilar"></div>
   <div class="tablo-kutu"><table id="tablo"><thead></thead><tbody></tbody></table></div>
-  <button id="satir-ekle" class="ikincil">+ Satır ekle</button>
+  <div class="arac-cubugu">
+    <button id="satir-ekle" class="ikincil">+ Satır ekle</button>
+    <span id="oto-kayit" class="kucuk">✓ Değişiklikler bu tarayıcıya otomatik kaydedilir.</span>
+  </div>
+
+  <h2>Kaydet / aç</h2>
+  <div class="kayit-kutu">
+    <div>
+      <label>Kayıt adı <input id="kayit-adi" placeholder="Örn. 13 Aralık Trabzonspor"></label>
+      <div class="butonlar">
+        <button id="kayit-kaydet" class="birincil">💾 Listeyi kaydet</button>
+        <button id="kayit-indir" class="ikincil">📥 Excel olarak indir</button>
+      </div>
+      <p class="kucuk">“Listeyi kaydet” bu tarayıcıda saklar. Başka bilgisayarda açmak için Excel olarak indirip orada “dosya yükle” ile açın.</p>
+    </div>
+    <div>
+      <label>Kayıtlı listeler</label>
+      <ul id="kayitlar"></ul>
+    </div>
+  </div>
+  <div id="kayit-mesaj"></div>
 </section>
 
 <!-- 2. WHATSAPP -->
@@ -94,6 +114,7 @@
   <button id="excel-indir" class="birincil">📥 Excel'i indir</button>
   <div id="excel-mesaj"></div>
   <h3>Önizleme</h3>
+  <p class="kucuk">Hücreleri buradan da düzeltebilirsiniz; değişiklik listeye de işlenir ve kaydedilir.</p>
   <div class="tablo-kutu"><table id="onizleme"><thead><tr><th>#</th><th>AD</th><th>SOYAD</th><th>T.C. KİMLİK NO</th><th>UYRUK</th><th>TELEFON</th><th>MAİL</th><th>ÜYE NO</th></tr></thead><tbody></tbody></table></div>
 </section>
 
